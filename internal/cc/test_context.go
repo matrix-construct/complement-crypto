@@ -292,6 +292,10 @@ func (c *TestContext) MustLoginClient(t *testing.T, req *ClientCreationRequest) 
 	t.Helper()
 	client := c.MustCreateClient(t, req)
 	must.NotError(t, "failed to login client", client.Login(t, client.Opts()))
+	// A login may end the earlier tokens of its device, so continue with the newest one.
+	if client.Opts().DeviceID == req.User.CSAPI.DeviceID {
+		req.User.CSAPI.AccessToken = client.CurrentAccessToken(t)
+	}
 	return client
 }
 
